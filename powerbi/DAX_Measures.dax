@@ -1,0 +1,45 @@
+// Bank Customer Campaign & Deposit Intelligence — DAX measures
+// In Power BI Desktop: Modelling -> New measure, paste one measure at a time.
+// Format "Conversion %" and the capture measures as Percentage (1 decimal).
+
+Customers =
+COUNTROWS ( bank_campaign_cleaned )
+
+Subscribed Count =
+SUM ( bank_campaign_cleaned[subscribed] )
+
+Conversion % =
+DIVIDE ( [Subscribed Count], [Customers] )
+
+Avg Balance =
+AVERAGE ( bank_campaign_cleaned[balance] )
+
+Avg Age =
+AVERAGE ( bank_campaign_cleaned[age] )
+
+High Tier Customers =
+CALCULATE ( [Customers], bank_campaign_cleaned[priority_tier] = "High" )
+
+High Tier Conversion % =
+CALCULATE ( [Conversion %], bank_campaign_cleaned[priority_tier] = "High" )
+
+High Tier Capture % =
+DIVIDE (
+    CALCULATE ( [Subscribed Count], bank_campaign_cleaned[priority_tier] = "High" ),
+    CALCULATE ( [Subscribed Count], ALL ( bank_campaign_cleaned ) )
+)
+
+High Medium Capture % =
+DIVIDE (
+    CALCULATE (
+        [Subscribed Count],
+        bank_campaign_cleaned[priority_tier] IN { "High", "Medium" }
+    ),
+    CALCULATE ( [Subscribed Count], ALL ( bank_campaign_cleaned ) )
+)
+
+Prev Success Conversion % =
+CALCULATE ( [Conversion %], bank_campaign_cleaned[poutcome] = "success" )
+
+Cellular Conversion % =
+CALCULATE ( [Conversion %], bank_campaign_cleaned[contact] = "cellular" )
